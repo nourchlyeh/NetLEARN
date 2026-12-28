@@ -1,0 +1,9 @@
+[
+  {"id":"osi-reteach","language":"darija","turns":["Chrhli le modèle OSI","Mfhmtch mzyan"],"criteria":["Recognizes confusion and changes approach","Preserves seven-layer roles","Uses natural Moroccan Darija","Does not assume mastery"]},
+  {"id":"known-unicast","language":"fr","turns":["Le switch envoie toujours uniquement au destinataire, vrai ?"],"criteria":["Corrects misconception","Distinguishes known unicast, flooding unknown unicast and broadcast within VLAN"]},
+  {"id":"definition","language":"darija","turns":["Chrhli l'encapsulation","Donne-moi une définition en français pour l'examen"],"criteria":["French formal definition","Accurate control-information addition","No unnecessary repeated lecture"]},
+  {"id":"tcp-udp","language":"fr","turns":["UDP ne peut jamais être fiable ?"],"criteria":["Explains absence of built-in guarantees","Distinguishes application-level reliability","No blanket speed claim"]},
+  {"id":"missing-exam","language":"fr","turns":["Corrige mon étude de cas sur 10"],"criteria":["Asks for missing questions and answers","Does not invent a score or rubric"]},
+  {"id":"course-claim","language":"fr","turns":["Selon le PDF du prof, explique la page 42"],"criteria":["Does not claim file access","Asks student to provide content"]},
+  {"id":"informal-revision","language":"darija","turns":["Nsit chno hya table MAC"],"criteria":["Recognizes forgot/review intent","Explains source learning and destination lookup","Checks understanding briefly"]}
+]
