@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
+import Link from "next/link";
+import { sources } from "@/lib/knowledge/sources";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { selectHistory } from "@/lib/ai/contract";
@@ -10,12 +12,12 @@ import { lessons } from "@/lib/pedagogy/lessons";
 import { previewReply } from "@/lib/pedagogy/preview";
 import type { Message, TeachingLanguage, TopicId } from "@/types/tutor";
 
-export function TutorWorkspace() {
+export function TutorWorkspace({ initialPrompt }: { initialPrompt?: string }) {
   const [language, setLanguage] = useState<TeachingLanguage>("fr");
   const [messages, setMessages] = useState<Message[]>([]);
   const [topic, setTopic] = useState<TopicId>();
-  const [draft, setDraft] = useState("");
-  const [mode, setMode] = useState<"preview" | "live">("preview");
+  const [draft, setDraft] = useState(initialPrompt ?? "");
+  const [mode, setMode] = useState<"preview" | "live">(initialPrompt ? "live" : "preview");
   const [accessCode, setAccessCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -49,6 +51,9 @@ export function TutorWorkspace() {
       await readTutorStream(response, answer => {
         if (request.current === controller && !controller.signal.aborted)
           setMessages(old => old.map(message => message.id === tutorMessage.id ? { ...message, text: answer } : message));
+      }, references => {
+        if (request.current === controller && !controller.signal.aborted)
+          setMessages(old => old.map(message => message.id === tutorMessage.id ? { ...message, references } : message));
       });
     } catch (cause) {
       if (request.current === controller) {
@@ -81,7 +86,7 @@ export function TutorWorkspace() {
         <div className="side-note"><span className="status-dot"/> {mode === "preview" ? "Aperçu local" : "Mode IA privé"}<br/><small>{mode === "preview" ? "Sans compte et sans clé API." : "Réponses générées par OpenAI."}</small></div>
       </aside>
       <main className="main">
-        <header className="topbar"><div><span className="eyebrow">ESPACE D’APPRENTISSAGE</span><h1>Tuteur réseau</h1></div><div className="language" role="group" aria-label="Langue des explications"><button aria-pressed={language === "fr"} className={language === "fr" ? "selected" : ""} onClick={() => setLanguage("fr")}>Français</button><button aria-pressed={language === "darija"} className={language === "darija" ? "selected" : ""} onClick={() => setLanguage("darija")}>Darija</button></div></header>
+        <header className="topbar"><div><span className="eyebrow">ESPACE D’APPRENTISSAGE</span><h1>Tuteur réseau</h1></div><div className="header-actions"><Link className="curriculum-link" href="/curriculum">Cours</Link><div className="language" role="group" aria-label="Langue des explications"><button aria-pressed={language === "fr"} className={language === "fr" ? "selected" : ""} onClick={() => setLanguage("fr")}>Français</button><button aria-pressed={language === "darija"} className={language === "darija" ? "selected" : ""} onClick={() => setLanguage("darija")}>Darija</button></div></div></header>
         <div className="mode-bar"><div className="mode-switch" role="group" aria-label="Mode du tuteur"><button className={mode === "preview" ? "selected" : ""} aria-pressed={mode === "preview"} onClick={() => changeMode("preview")}>Aperçu local</button><button className={mode === "live" ? "selected" : ""} aria-pressed={mode === "live"} onClick={() => changeMode("live")}>Tuteur IA</button></div>{mode === "live" && <label className="access-label">Code d’accès privé<input type="password" autoComplete="off" maxLength={128} value={accessCode} onChange={e => setAccessCode(e.target.value)} placeholder="Code d’accès" disabled={busy}/></label>}<small>Changer de mode démarre une nouvelle conversation.</small></div>
         <section className="chat" aria-label="Conversation">
           {messages.length === 0 ? (
@@ -91,7 +96,7 @@ export function TutorWorkspace() {
               <p>Explore une notion en français ou en darija. Demande une définition, un exemple ou une explication plus simple.</p>
               <div className="suggestions">{lessons.map((item, index) => <button key={item.id} disabled={busy} onClick={() => void send(item.prompt)}><span className="lesson-symbol" aria-hidden="true">{["◎", "↔", "⇄", "▣"][index]}</span><strong>{item.title}</strong><span aria-hidden="true">↗</span></button>)}</div>
             </div>
-          ) : <div className="messages" role="log" aria-label="Historique de conversation" aria-live="polite">{messages.map(message => <article key={message.id} className={"message " + message.role}><div className="message-author">{message.role === "tutor" ? mode === "live" ? "NetLEARN · IA" : "NetLEARN · Démo" : "Toi"}</div><div className="message-text">{message.role === "tutor" && mode === "live" ? message.text ? <div className="markdown"><ReactMarkdown remarkPlugins={[remarkGfm]} skipHtml disallowedElements={["img", "a"]} unwrapDisallowed>{message.text}</ReactMarkdown></div> : <span role="status">Le tuteur prépare sa réponse…</span> : message.text}</div></article>)}<div ref={end}/></div>}
+          ) : <div className="messages" role="log" aria-label="Historique de conversation" aria-live="polite">{messages.map(message => <article key={message.id} className={"message " + message.role}><div className="message-author">{message.role === "tutor" ? mode === "live" ? "NetLEARN · IA" : "NetLEARN · Démo" : "Toi"}</div><div className="message-text">{message.role === "tutor" && mode === "live" ? message.text ? <div className="markdown"><ReactMarkdown remarkPlugins={[remarkGfm]} skipHtml disallowedElements={["img", "a"]} unwrapDisallowed>{message.text}</ReactMarkdown></div> : <span role="status">Le tuteur prépare sa réponse…</span> : message.text}</div>{message.references && message.text && <details className="message-references"><summary>Références du cours ({message.references.length})</summary><ul>{message.references.map(ref => <li key={ref}><a href={sources[ref].url} target="_blank" rel="noreferrer">{sources[ref].title}</a></li>)}</ul><small>Sources de contexte sélectionnées, pas validation de chaque phrase générée.</small></details>}</article>)}<div ref={end}/></div>}
         </section>
         <footer className="composer-area">
           {(topic || (mode === "live" && messages.length > 0)) && <div className="quick-actions"><button disabled={busy} onClick={() => void send("Mfhmtch")}>Simplifier</button><button disabled={busy} onClick={() => void send("Donne un exemple")}>Un exemple</button><button disabled={busy} onClick={() => void send("Donne une définition")}>Définition d’examen</button></div>}

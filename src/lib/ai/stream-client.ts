@@ -1,6 +1,7 @@
 import { MAX_RESPONSE_CHARS, streamEvent } from "./contract";
+import type { SourceId } from "../knowledge/sources";
 
-export async function readTutorStream(response: Response, onDelta: (text: string) => void) {
+export async function readTutorStream(response: Response, onDelta: (text: string) => void, onReferences?: (ids: SourceId[]) => void) {
   if (!response.ok) {
     const data: unknown = await response.json().catch(() => ({}));
     const message = typeof data === "object" && data !== null && "message" in data && typeof data.message === "string" ? data.message : "Le tuteur est indisponible. Réessaie.";
@@ -9,11 +10,15 @@ export async function readTutorStream(response: Response, onDelta: (text: string
   if (!response.body || !response.headers.get("content-type")?.includes("application/x-ndjson")) throw new Error("Réponse invalide du tuteur.");
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
-  let buffer = "", total = "", done = false;
+  let buffer = "", total = "", done = false, referencesReceived = false;
   function line(value: string) {
     if (!value.trim()) return;
     if (done) throw new Error("Flux inattendu.");
     const event = streamEvent.parse(JSON.parse(value));
+    if (event.type === "references") {
+      if (referencesReceived || total) throw new Error("Références inattendues.");
+      referencesReceived = true; onReferences?.([...new Set(event.ids)]); return;
+    }
     if (event.type === "error") throw new Error(event.message);
     if (event.type === "done") { done = true; return; }
     total += event.text;

@@ -1,5 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { MAX_BODY_BYTES, MAX_RESPONSE_CHARS, tutorRequest, type TutorEvent, type TutorRequest } from "./contract";
+import { formatSubnetCalculations } from "../knowledge/subnet";
+import { retrieveKnowledge, knowledgeSourceIds, formatKnowledgeContext } from "../knowledge/retrieval";
 import { chooseStrategy, teachingInstructions } from "../pedagogy/strategy";
 
 export type TutorConfig = { apiKey: string; model: string; accessCode: string };
@@ -45,7 +47,9 @@ export function createTutorHandler(provider: Provider, config: () => TutorConfig
     if (requests.length >= 10 || active >= 2) return error(429, "Trop de demandes. Attends un instant et réessaie.");
     requests.push(now); active++;
     const conversation = validated.data;
-    const instructions = teachingInstructions(conversation.language, chooseStrategy(conversation.messages.at(-1)!.text));
+    const selected = retrieveKnowledge(conversation.messages);
+    const referenceIds = knowledgeSourceIds(selected);
+    const instructions = teachingInstructions(conversation.language, chooseStrategy(conversation.messages.at(-1)!.text)) + "\n\n" + formatKnowledgeContext(selected) + formatSubnetCalculations(conversation.messages.at(-1)!.text);
     const abort = new AbortController();
     const cancel = () => abort.abort();
     request.signal.addEventListener("abort", cancel, { once: true });
@@ -59,6 +63,7 @@ export function createTutorHandler(provider: Provider, config: () => TutorConfig
         const emit = (event: TutorEvent) => controller.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
         let length = 0, hasContent = false;
         try {
+          if (referenceIds.length) emit({ type: "references", ids: referenceIds });
           for await (const text of provider(cfg, conversation, instructions, abort.signal)) {
             if (abort.signal.aborted) throw new Error("cancel");
             if (!text) continue;

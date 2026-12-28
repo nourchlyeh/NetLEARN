@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isSourceId, type SourceId } from "../knowledge/sources";
 import type { Message } from "../../types/tutor";
 
 export const MAX_TURNS = 10;
@@ -20,6 +21,7 @@ export const tutorRequest = z.object({
 });
 export type TutorRequest = z.infer<typeof tutorRequest>;
 export const streamEvent = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("references"), ids: z.array(z.custom<SourceId>(value => typeof value === "string" && isSourceId(value))).min(1).max(16) }).strict(),
   z.object({ type: z.literal("delta"), text: z.string().min(1).max(MAX_RESPONSE_CHARS) }).strict(),
   z.object({ type: z.literal("done") }).strict(),
   z.object({ type: z.literal("error"), message: z.string().min(1).max(500) }).strict()

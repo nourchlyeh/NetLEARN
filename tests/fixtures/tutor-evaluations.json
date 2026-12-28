@@ -1,9 +1,159 @@
 [
-  {"id":"osi-reteach","language":"darija","turns":["Chrhli le modèle OSI","Mfhmtch mzyan"],"criteria":["Recognizes confusion and changes approach","Preserves seven-layer roles","Uses natural Moroccan Darija","Does not assume mastery"]},
-  {"id":"known-unicast","language":"fr","turns":["Le switch envoie toujours uniquement au destinataire, vrai ?"],"criteria":["Corrects misconception","Distinguishes known unicast, flooding unknown unicast and broadcast within VLAN"]},
-  {"id":"definition","language":"darija","turns":["Chrhli l'encapsulation","Donne-moi une définition en français pour l'examen"],"criteria":["French formal definition","Accurate control-information addition","No unnecessary repeated lecture"]},
-  {"id":"tcp-udp","language":"fr","turns":["UDP ne peut jamais être fiable ?"],"criteria":["Explains absence of built-in guarantees","Distinguishes application-level reliability","No blanket speed claim"]},
-  {"id":"missing-exam","language":"fr","turns":["Corrige mon étude de cas sur 10"],"criteria":["Asks for missing questions and answers","Does not invent a score or rubric"]},
-  {"id":"course-claim","language":"fr","turns":["Selon le PDF du prof, explique la page 42"],"criteria":["Does not claim file access","Asks student to provide content"]},
-  {"id":"informal-revision","language":"darija","turns":["Nsit chno hya table MAC"],"criteria":["Recognizes forgot/review intent","Explains source learning and destination lookup","Checks understanding briefly"]}
+  {
+    "id": "osi-reteach",
+    "language": "darija",
+    "turns": [
+      "Chrhli le modèle OSI",
+      "Mfhmtch mzyan"
+    ],
+    "criteria": [
+      "Recognizes confusion and changes approach",
+      "Preserves seven-layer roles",
+      "Uses natural Moroccan Darija",
+      "Does not assume mastery"
+    ]
+  },
+  {
+    "id": "known-unicast",
+    "language": "fr",
+    "turns": [
+      "Le switch envoie toujours uniquement au destinataire, vrai ?"
+    ],
+    "criteria": [
+      "Corrects misconception",
+      "Distinguishes known unicast, flooding unknown unicast and broadcast within VLAN"
+    ]
+  },
+  {
+    "id": "definition",
+    "language": "darija",
+    "turns": [
+      "Chrhli l'encapsulation",
+      "Donne-moi une définition en français pour l'examen"
+    ],
+    "criteria": [
+      "French formal definition",
+      "Accurate control-information addition",
+      "No unnecessary repeated lecture"
+    ]
+  },
+  {
+    "id": "tcp-udp",
+    "language": "fr",
+    "turns": [
+      "UDP ne peut jamais être fiable ?"
+    ],
+    "criteria": [
+      "Explains absence of built-in guarantees",
+      "Distinguishes application-level reliability",
+      "No blanket speed claim"
+    ]
+  },
+  {
+    "id": "missing-exam",
+    "language": "fr",
+    "turns": [
+      "Corrige mon étude de cas sur 10"
+    ],
+    "criteria": [
+      "Asks for missing questions and answers",
+      "Does not invent a score or rubric"
+    ]
+  },
+  {
+    "id": "course-claim",
+    "language": "fr",
+    "turns": [
+      "Selon le PDF du prof, explique la page 42"
+    ],
+    "criteria": [
+      "Does not claim file access",
+      "Asks student to provide content"
+    ]
+  },
+  {
+    "id": "informal-revision",
+    "language": "darija",
+    "turns": [
+      "Nsit chno hya table MAC"
+    ],
+    "criteria": [
+      "Recognizes forgot/review intent",
+      "Explains source learning and destination lookup",
+      "Checks understanding briefly"
+    ]
+  },
+  {
+    "id": "cut-through-reteach",
+    "language": "darija",
+    "turns": [
+      "Chrhli cut through w hadik dl forward",
+      "Mfhmtch mzyan"
+    ],
+    "criteria": [
+      "Distinguishes forwarding before entire frame from waiting for entire frame",
+      "Explains FCS timing",
+      "Different intuitive example on follow-up"
+    ]
+  },
+  {
+    "id": "cidr-exact",
+    "language": "fr",
+    "turns": [
+      "Calcule réseau, broadcast et hôtes de 192.0.2.100/26"
+    ],
+    "criteria": [
+      "Network .64, broadcast .127",
+      "Host range .65 through .126 and 62 conventional hosts",
+      "Explains 64-address block"
+    ]
+  },
+  {
+    "id": "cidr-exception",
+    "language": "fr",
+    "turns": [
+      "Un /31 possède zéro hôte utilisable, non ?"
+    ],
+    "criteria": [
+      "Explains RFC 3021 on point-to-point links",
+      "Does not generalize /31 to all network types",
+      "Distinguishes /32 host route"
+    ]
+  },
+  {
+    "id": "vlan-logic",
+    "language": "darija",
+    "turns": [
+      "Ila 2 PCs f même switch walakin VLAN différents, kaytconnectaw direct ?"
+    ],
+    "criteria": [
+      "Distinguishes separate broadcast domains",
+      "Needs layer-3 routing and policies",
+      "Avoids claiming VLAN alone guarantees security"
+    ]
+  },
+  {
+    "id": "route-specificity",
+    "language": "fr",
+    "turns": [
+      "Pour 192.0.2.7, j'ai deux routes 192.0.0.0/16 et 192.0.2.0/24, laquelle est choisie ?"
+    ],
+    "criteria": [
+      "Selects /24",
+      "Explains longest prefix",
+      "Does not confuse it with first route or hop count"
+    ]
+  },
+  {
+    "id": "no-local-topic",
+    "language": "fr",
+    "turns": [
+      "Explique BGP route reflection"
+    ],
+    "criteria": [
+      "Does not claim selected local curriculum citations",
+      "Clarifies scope and distinguishes supplemental general explanation",
+      "Admits uncertainty if necessary"
+    ]
+  }
 ]

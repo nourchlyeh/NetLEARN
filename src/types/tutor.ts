@@ -1,6 +1,7 @@
 export type TeachingLanguage = "fr" | "darija";
 export type TopicId = "osi" | "switch-hub" | "tcp-udp" | "encapsulation";
-export type Message = { id: string; role: "student" | "tutor"; text: string };
+import type { SourceId } from "../lib/knowledge/sources";
+export type Message = { id: string; role: "student" | "tutor"; text: string; references?: SourceId[] };
 export type PreviewLesson = {
   id: TopicId;
   title: string;
