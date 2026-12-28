@@ -2,6 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { selectHistory } from "@/lib/ai/contract";
+import { readTutorStream } from "@/lib/ai/stream-client";
 import { lessons } from "@/lib/pedagogy/lessons";
 import { previewReply } from "@/lib/pedagogy/preview";
 import type { Message, TeachingLanguage, TopicId } from "@/types/tutor";
@@ -11,21 +15,60 @@ export function TutorWorkspace() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [topic, setTopic] = useState<TopicId>();
   const [draft, setDraft] = useState("");
+  const [mode, setMode] = useState<"preview" | "live">("preview");
+  const [accessCode, setAccessCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const request = useRef<AbortController | null>(null);
   const end = useRef<HTMLDivElement>(null);
   const id = useRef(0);
-  useEffect(() => { if (messages.length) end.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, [messages]);
-  function send(value: string) {
+  useEffect(() => { if (messages.length) end.current?.scrollIntoView({ behavior: "instant", block: "nearest" }); }, [messages]);
+  useEffect(() => () => request.current?.abort(), []);
+  async function send(value: string) {
     const text = value.trim();
-    if (!text || text.length > 1000) return;
-    const answer = previewReply(text, language, topic);
+    if (!text || text.length > 1000 || request.current) return;
+    setError("");
     const studentMessage: Message = { id: String(++id.current), role: "student", text };
-    const tutorMessage: Message = { id: String(++id.current), role: "tutor", text: answer.text };
-    setMessages(old => [...old, studentMessage, tutorMessage]);
-    setTopic(answer.topic);
-    setDraft("");
+    if (mode === "preview") {
+      const answer = previewReply(text, language, topic);
+      const tutorMessage: Message = { id: String(++id.current), role: "tutor", text: answer.text };
+      setMessages(old => [...old, studentMessage, tutorMessage]);
+      setTopic(answer.topic); setDraft(""); return;
+    }
+    if (!accessCode.trim()) { setError("Entre le code d’accès privé pour utiliser le mode IA."); setDraft(text); return; }
+    const controller = new AbortController();
+    request.current = controller;
+    setBusy(true); setDraft("");
+    const tutorMessage: Message = { id: String(++id.current), role: "tutor", text: "" };
+    setMessages([...messages, studentMessage, tutorMessage]);
+    try {
+      const response = await fetch("/api/tutor", {
+        method: "POST", headers: { "Content-Type": "application/json", "X-NetLEARN-Access": accessCode.trim() },
+        body: JSON.stringify({ language, messages: selectHistory(messages, text) }), signal: controller.signal
+      });
+      await readTutorStream(response, answer => {
+        if (request.current === controller && !controller.signal.aborted)
+          setMessages(old => old.map(message => message.id === tutorMessage.id ? { ...message, text: answer } : message));
+      });
+    } catch (cause) {
+      if (request.current === controller) {
+        setMessages(old => old.filter(message => message.id !== studentMessage.id && message.id !== tutorMessage.id));
+        setDraft(text);
+        setError(controller.signal.aborted ? "Réponse arrêtée. Tu peux renvoyer ta question." : cause instanceof Error ? cause.message : "Le tuteur est indisponible.");
+      }
+    } finally {
+      if (request.current === controller) { request.current = null; setBusy(false); }
+    }
   }
-  function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); send(draft); }
-  function reset() { setMessages([]); setTopic(undefined); setDraft(""); }
+  function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); void send(draft); }
+  function reset() {
+    const active = request.current; request.current = null; active?.abort();
+    setBusy(false); setMessages([]); setTopic(undefined); setDraft(""); setError("");
+  }
+  function changeMode(next: "preview" | "live") {
+    if (next === mode) return;
+    reset(); setMode(next); setAccessCode("");
+  }
   return (
     <div className="workspace">
       <aside className="sidebar">
@@ -33,26 +76,28 @@ export function TutorWorkspace() {
         <button className="new-chat" onClick={reset}><span aria-hidden="true">＋</span> Nouvelle conversation</button>
         <nav aria-label="Notions disponibles">
           <p className="nav-label">NOTIONS À DÉCOUVRIR</p>
-          {lessons.map(item => <button key={item.id} className={topic === item.id ? "topic active" : "topic"} onClick={() => send(item.prompt)} aria-pressed={topic === item.id}><span className="topic-dot" aria-hidden="true"/>{item.title}<span className="topic-arrow" aria-hidden="true">›</span></button>)}
+          {lessons.map(item => <button key={item.id} className={topic === item.id ? "topic active" : "topic"} disabled={busy} onClick={() => void send(item.prompt)} aria-pressed={topic === item.id}><span className="topic-dot" aria-hidden="true"/>{item.title}<span className="topic-arrow" aria-hidden="true">›</span></button>)}
         </nav>
-        <div className="side-note"><span className="status-dot"/> Aperçu local<br/><small>Sans compte et sans clé API.</small></div>
+        <div className="side-note"><span className="status-dot"/> {mode === "preview" ? "Aperçu local" : "Mode IA privé"}<br/><small>{mode === "preview" ? "Sans compte et sans clé API." : "Réponses générées par OpenAI."}</small></div>
       </aside>
       <main className="main">
         <header className="topbar"><div><span className="eyebrow">ESPACE D’APPRENTISSAGE</span><h1>Tuteur réseau</h1></div><div className="language" role="group" aria-label="Langue des explications"><button aria-pressed={language === "fr"} className={language === "fr" ? "selected" : ""} onClick={() => setLanguage("fr")}>Français</button><button aria-pressed={language === "darija"} className={language === "darija" ? "selected" : ""} onClick={() => setLanguage("darija")}>Darija</button></div></header>
+        <div className="mode-bar"><div className="mode-switch" role="group" aria-label="Mode du tuteur"><button className={mode === "preview" ? "selected" : ""} aria-pressed={mode === "preview"} onClick={() => changeMode("preview")}>Aperçu local</button><button className={mode === "live" ? "selected" : ""} aria-pressed={mode === "live"} onClick={() => changeMode("live")}>Tuteur IA</button></div>{mode === "live" && <label className="access-label">Code d’accès privé<input type="password" autoComplete="off" maxLength={128} value={accessCode} onChange={e => setAccessCode(e.target.value)} placeholder="Code d’accès" disabled={busy}/></label>}<small>Changer de mode démarre une nouvelle conversation.</small></div>
         <section className="chat" aria-label="Conversation">
           {messages.length === 0 ? (
             <div className="welcome">
               <div className="hero-icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M32 18v12M12 46v-8h40v8M32 30v16"/><rect x="22" y="6" width="20" height="14" rx="4"/><rect x="4" y="46" width="16" height="12" rx="3"/><rect x="24" y="46" width="16" height="12" rx="3"/><rect x="44" y="46" width="16" height="12" rx="3"/></svg></div>
               <h2>Comprends les réseaux,<br/><em>à ton rythme.</em></h2>
               <p>Explore une notion en français ou en darija. Demande une définition, un exemple ou une explication plus simple.</p>
-              <div className="suggestions">{lessons.map((item, index) => <button key={item.id} onClick={() => send(item.prompt)}><span className="lesson-symbol" aria-hidden="true">{["◎", "↔", "⇄", "▣"][index]}</span><strong>{item.title}</strong><span aria-hidden="true">↗</span></button>)}</div>
+              <div className="suggestions">{lessons.map((item, index) => <button key={item.id} disabled={busy} onClick={() => void send(item.prompt)}><span className="lesson-symbol" aria-hidden="true">{["◎", "↔", "⇄", "▣"][index]}</span><strong>{item.title}</strong><span aria-hidden="true">↗</span></button>)}</div>
             </div>
-          ) : <div className="messages" role="log" aria-label="Historique de conversation" aria-live="polite">{messages.map(message => <article key={message.id} className={"message " + message.role}><div className="message-author">{message.role === "tutor" ? "NetLEARN · Démo" : "Toi"}</div><div className="message-text">{message.text}</div></article>)}<div ref={end}/></div>}
+          ) : <div className="messages" role="log" aria-label="Historique de conversation" aria-live="polite">{messages.map(message => <article key={message.id} className={"message " + message.role}><div className="message-author">{message.role === "tutor" ? mode === "live" ? "NetLEARN · IA" : "NetLEARN · Démo" : "Toi"}</div><div className="message-text">{message.role === "tutor" && mode === "live" ? message.text ? <div className="markdown"><ReactMarkdown remarkPlugins={[remarkGfm]} skipHtml disallowedElements={["img", "a"]} unwrapDisallowed>{message.text}</ReactMarkdown></div> : <span role="status">Le tuteur prépare sa réponse…</span> : message.text}</div></article>)}<div ref={end}/></div>}
         </section>
         <footer className="composer-area">
-          {topic && <div className="quick-actions"><button onClick={() => send("Mfhmtch")}>Simplifier</button><button onClick={() => send("Donne un exemple")}>Un exemple</button><button onClick={() => send("Donne une définition")}>Définition d’examen</button></div>}
-          <form onSubmit={submit} className="composer"><label className="sr-only" htmlFor="question">Ta question</label><textarea id="question" rows={2} maxLength={1000} value={draft} onChange={event => setDraft(event.target.value)} placeholder={language === "fr" ? "Pose une question sur les réseaux…" : "Sowel 3la les réseaux…"} /><button type="submit" disabled={!draft.trim()} aria-label="Envoyer la question">↑</button></form>
-          <p className="disclaimer">Démonstration Phase 0 · Réponses préparées, sans IA ni mémoire persistante.</p>
+          {(topic || (mode === "live" && messages.length > 0)) && <div className="quick-actions"><button disabled={busy} onClick={() => void send("Mfhmtch")}>Simplifier</button><button disabled={busy} onClick={() => void send("Donne un exemple")}>Un exemple</button><button disabled={busy} onClick={() => void send("Donne une définition")}>Définition d’examen</button></div>}
+          {error && <p className="error-message" role="alert">{error}</p>}
+          <form onSubmit={submit} className="composer"><label className="sr-only" htmlFor="question">Ta question</label><textarea id="question" rows={2} maxLength={1000} value={draft} onChange={event => setDraft(event.target.value)} disabled={busy} placeholder={language === "fr" ? "Pose une question sur les réseaux…" : "Sowel 3la les réseaux…"} />{busy ? <button type="button" onClick={() => request.current?.abort()} aria-label="Arrêter la réponse">■</button> : <button type="submit" disabled={!draft.trim()} aria-label="Envoyer la question">↑</button>}</form>
+          <p className="disclaimer">{mode === "preview" ? "Démonstration Phase 0 · Réponses préparées, sans IA ni mémoire persistante." : "Mode IA privé · Tes messages sont envoyés à OpenAI. Ne partage pas de données sensibles. Pas de mémoire persistante."}</p>
         </footer>
       </main>
     </div>

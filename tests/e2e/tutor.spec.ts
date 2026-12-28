@@ -16,3 +16,34 @@ test("student can select Darija, explore a lesson, simplify it and reset", async
   await expect(page.getByRole("log")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
 });
+
+test("live mode handles streaming, context and a failed response without claiming success", async ({ page }) => {
+  const calls: unknown[] = [];
+  await page.route("**/api/tutor", async route => {
+    calls.push(route.request().postDataJSON());
+    expect(route.request().headers()["x-netlearn-access"]).toBe("test-private-access-code");
+    if (calls.length === 3) {
+      await route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ message: "Mode IA indisponible." }) });
+      return;
+    }
+    const text = calls.length === 1 ? "**TCP** est fiable." : "B7al colis avec confirmation.";
+    await route.fulfill({ status: 200, contentType: "application/x-ndjson", body: JSON.stringify({type:"delta",text}) + "\n" + JSON.stringify({type:"done"}) + "\n" });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Tuteur IA", exact: true }).click();
+  await page.getByLabel("Code d’accès privé").fill("test-private-access-code");
+  await page.getByLabel("Ta question").fill("Explique TCP");
+  await page.getByRole("button", { name: "Envoyer la question" }).click();
+  await expect(page.getByRole("log").getByText("TCP", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Darija", exact: true }).click();
+  await page.getByRole("button", { name: "Simplifier" }).click();
+  await expect(page.getByRole("log")).toContainText("B7al colis");
+  expect(calls[1]).toEqual({ language: "darija", messages: [{role:"student",text:"Explique TCP"},{role:"tutor",text:"**TCP** est fiable."},{role:"student",text:"Mfhmtch"}] });
+  await page.getByLabel("Ta question").fill("Autre exemple");
+  await page.getByRole("button", { name: "Envoyer la question" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "Mode IA indisponible" })).toBeVisible();
+  await expect(page.getByLabel("Ta question")).toHaveValue("Autre exemple");
+  await page.getByRole("button", { name: "Aperçu local", exact: true }).click();
+  await expect(page.getByRole("log")).toHaveCount(0);
+  await expect(page.getByText("Démonstration Phase 0", { exact: false })).toBeVisible();
+});
