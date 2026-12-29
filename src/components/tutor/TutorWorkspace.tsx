@@ -3,16 +3,20 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
-import { sources } from "@/lib/knowledge/sources";
+import { useStudentMemory } from "@/components/student/useStudentMemory";
+import { sources, isSourceId } from "@/lib/knowledge/sources";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { selectHistory } from "@/lib/ai/contract";
+import { selectHistory, MAX_HISTORY_CHARS } from "@/lib/ai/contract";
 import { readTutorStream } from "@/lib/ai/stream-client";
 import { lessons } from "@/lib/pedagogy/lessons";
 import { previewReply } from "@/lib/pedagogy/preview";
 import type { Message, TeachingLanguage, TopicId } from "@/types/tutor";
 
-export function TutorWorkspace({ initialPrompt }: { initialPrompt?: string }) {
+export function TutorWorkspace({ initialPrompt,resumeId }: { initialPrompt?: string;resumeId?:string }) {
+  const memory=useStudentMemory();
+  const [saveNotice,setSaveNotice]=useState("");
+  const conversationId=useRef<string|null>(null),owner=useRef<string|null>(null),loadedResume=useRef(false),preferred=useRef(false);
   const [language, setLanguage] = useState<TeachingLanguage>("fr");
   const [messages, setMessages] = useState<Message[]>([]);
   const [topic, setTopic] = useState<TopicId>();
@@ -26,10 +30,34 @@ export function TutorWorkspace({ initialPrompt }: { initialPrompt?: string }) {
   const id = useRef(0);
   useEffect(() => { if (messages.length) end.current?.scrollIntoView({ behavior: "instant", block: "nearest" }); }, [messages]);
   useEffect(() => () => request.current?.abort(), []);
+  useEffect(()=>{
+    const current=memory.snapshot?.account.id??null;
+    if(owner.current&&owner.current!==current){reset();setLanguage("fr");preferred.current=false;loadedResume.current=true;}
+    owner.current=current;
+    if(memory.snapshot&&!preferred.current){preferred.current=true;setLanguage(memory.snapshot.memory.preferences.language);}
+    if(resumeId&&memory.ready&&!loadedResume.current){
+      loadedResume.current=true;
+      const saved=memory.snapshot?.memory.conversations.find(c=>c.id===resumeId);
+      if(!saved){setError("Conversation introuvable ou accès non autorisé.");return;}
+      conversationId.current=saved.id;setMode(saved.mode);setLanguage(saved.language);setDraft("");setTopic(undefined);
+      setMessages(saved.messages.map(m=>({id:String(++id.current),role:m.role,text:m.text,references:m.role==="tutor"?m.references?.filter(isSourceId):undefined})));
+      setSaveNotice("Conversation reprise. En mode IA, poursuivre envoie les derniers échanges au fournisseur.");
+    }
+  },[memory.snapshot,memory.ready,resumeId]);
+  async function saveConversation(){
+    if(!memory.snapshot?.memory.preferences.saveConversations||busy||!messages.length)return;
+    const pairs=messages.slice(-20);
+    while(pairs.reduce((n,m)=>n+m.text.length,0)>MAX_HISTORY_CHARS&&pairs.length>2)pairs.splice(0,2);
+    const turns=pairs.map(m=>m.role==="student"?{role:"student" as const,text:m.text}:{role:"tutor" as const,text:m.text,references:m.references});
+    conversationId.current??=crypto.randomUUID();
+    const ok=await memory.mutate({type:"saveConversation",conversation:{id:conversationId.current,mode,language,messages:turns}});
+    if(ok)setSaveNotice("Conversation sauvegardée.");
+  }
+
   async function send(value: string) {
     const text = value.trim();
     if (!text || text.length > 1000 || request.current) return;
-    setError("");
+    setError("");setSaveNotice("");
     const studentMessage: Message = { id: String(++id.current), role: "student", text };
     if (mode === "preview") {
       const answer = previewReply(text, language, topic);
@@ -68,7 +96,7 @@ export function TutorWorkspace({ initialPrompt }: { initialPrompt?: string }) {
   function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); void send(draft); }
   function reset() {
     const active = request.current; request.current = null; active?.abort();
-    setBusy(false); setMessages([]); setTopic(undefined); setDraft(""); setError("");
+    setBusy(false); setMessages([]); setTopic(undefined); setDraft(""); setError("");setSaveNotice("");conversationId.current=null;
   }
   function changeMode(next: "preview" | "live") {
     if (next === mode) return;
@@ -87,7 +115,7 @@ export function TutorWorkspace({ initialPrompt }: { initialPrompt?: string }) {
       </aside>
       <main className="main">
         <header className="topbar"><div><span className="eyebrow">ESPACE D’APPRENTISSAGE</span><h1>Tuteur réseau</h1></div><div className="header-actions"><Link className="curriculum-link" href="/curriculum">Cours</Link><div className="language" role="group" aria-label="Langue des explications"><button aria-pressed={language === "fr"} className={language === "fr" ? "selected" : ""} onClick={() => setLanguage("fr")}>Français</button><button aria-pressed={language === "darija"} className={language === "darija" ? "selected" : ""} onClick={() => setLanguage("darija")}>Darija</button></div></div></header>
-        <div className="mode-bar"><div className="mode-switch" role="group" aria-label="Mode du tuteur"><button className={mode === "preview" ? "selected" : ""} aria-pressed={mode === "preview"} onClick={() => changeMode("preview")}>Aperçu local</button><button className={mode === "live" ? "selected" : ""} aria-pressed={mode === "live"} onClick={() => changeMode("live")}>Tuteur IA</button></div>{mode === "live" && <label className="access-label">Code d’accès privé<input type="password" autoComplete="off" maxLength={128} value={accessCode} onChange={e => setAccessCode(e.target.value)} placeholder="Code d’accès" disabled={busy}/></label>}<small>Changer de mode démarre une nouvelle conversation.</small><Link className="labs-link" href="/labs">Laboratoire ↗</Link><Link className="curriculum-link" href="/assessment">Entraînement ↗</Link></div>
+        <div className="mode-bar"><div className="mode-switch" role="group" aria-label="Mode du tuteur"><button className={mode === "preview" ? "selected" : ""} aria-pressed={mode === "preview"} onClick={() => changeMode("preview")}>Aperçu local</button><button className={mode === "live" ? "selected" : ""} aria-pressed={mode === "live"} onClick={() => changeMode("live")}>Tuteur IA</button></div>{mode === "live" && <label className="access-label">Code d’accès privé<input type="password" autoComplete="off" maxLength={128} value={accessCode} onChange={e => setAccessCode(e.target.value)} placeholder="Code d’accès" disabled={busy}/></label>}<small>Changer de mode démarre une nouvelle conversation.</small><Link className="labs-link" href="/labs">Laboratoire ↗</Link><Link className="curriculum-link" href="/assessment">Entraînement ↗</Link><Link className="account-link" href="/account">Mon espace</Link></div>
         <section className="chat" aria-label="Conversation">
           {messages.length === 0 ? (
             <div className="welcome">
@@ -99,10 +127,11 @@ export function TutorWorkspace({ initialPrompt }: { initialPrompt?: string }) {
           ) : <div className="messages" role="log" aria-label="Historique de conversation" aria-live="polite">{messages.map(message => <article key={message.id} className={"message " + message.role}><div className="message-author">{message.role === "tutor" ? mode === "live" ? "NetLEARN · IA" : "NetLEARN · Démo" : "Toi"}</div><div className="message-text">{message.role === "tutor" && mode === "live" ? message.text ? <div className="markdown"><ReactMarkdown remarkPlugins={[remarkGfm]} skipHtml disallowedElements={["img", "a"]} unwrapDisallowed>{message.text}</ReactMarkdown></div> : <span role="status">Le tuteur prépare sa réponse…</span> : message.text}</div>{message.references && message.text && <details className="message-references"><summary>Références du cours ({message.references.length})</summary><ul>{message.references.map(ref => <li key={ref}><a href={sources[ref].url} target="_blank" rel="noreferrer">{sources[ref].title}</a></li>)}</ul><small>Sources de contexte sélectionnées, pas validation de chaque phrase générée.</small></details>}</article>)}<div ref={end}/></div>}
         </section>
         <footer className="composer-area">
+          {memory.snapshot&&<div className="memory-save">{memory.snapshot.memory.preferences.saveConversations?<button disabled={busy||memory.busy||messages.length===0} onClick={()=>void saveConversation()}>Sauvegarder la conversation</button>:<Link className="account-link" href="/account">Activer la mémoire</Link>}{saveNotice&&<span role="status">{saveNotice}</span>}{memory.error&&<span role="alert">{memory.error}</span>}</div>}
           {(topic || (mode === "live" && messages.length > 0)) && <div className="quick-actions"><button disabled={busy} onClick={() => void send("Mfhmtch")}>Simplifier</button><button disabled={busy} onClick={() => void send("Donne un exemple")}>Un exemple</button><button disabled={busy} onClick={() => void send("Donne une définition")}>Définition d’examen</button></div>}
           {error && <p className="error-message" role="alert">{error}</p>}
           <form onSubmit={submit} className="composer"><label className="sr-only" htmlFor="question">Ta question</label><textarea id="question" rows={2} maxLength={1000} value={draft} onChange={event => setDraft(event.target.value)} disabled={busy} placeholder={language === "fr" ? "Pose une question sur les réseaux…" : "Sowel 3la les réseaux…"} />{busy ? <button type="button" onClick={() => request.current?.abort()} aria-label="Arrêter la réponse">■</button> : <button type="submit" disabled={!draft.trim()} aria-label="Envoyer la question">↑</button>}</form>
-          <p className="disclaimer">{mode === "preview" ? "Démonstration Phase 0 · Réponses préparées, sans IA ni mémoire persistante." : "Mode IA privé · Tes messages sont envoyés à OpenAI. Ne partage pas de données sensibles. Pas de mémoire persistante."}</p>
+          <p className="disclaimer">{mode === "preview" ? "Démonstration Phase 0 · Réponses préparées, sans IA. Sauvegarde uniquement sur demande." : "Mode IA privé · Tes messages sont envoyés à OpenAI. Ne partage pas de données sensibles. Sauvegarde uniquement sur demande."}</p>
         </footer>
       </main>
     </div>

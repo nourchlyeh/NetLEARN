@@ -2,9 +2,13 @@
 
 Learn computer networking through adaptive explanations in French and Moroccan Darija.
 
+## Phase 5 — Student accounts and memory
+
+Optional Supabase Auth and PostgreSQL storage provide email/password accounts, explicit privacy consent, manually saved chats, lesson visits and formative results. See `docs/student-memory.md` for required migration and Vercel/server configuration. Accounts are disabled by default; real-project verification is required before enabling production accounts.
+
 ## Phase 4 — Formative assessment
 
-The **Entraînement** page offers quizzes across all 25 concepts, three case-study formats, a mixed practice exam, deterministic rubric grading on 10 or 20, French/Darija corrections and targeted retry exercises. No account or API key required. Answers are structured, not unrestricted prose; results are formative and not saved. See `docs/assessment.md`.
+The **Entraînement** page offers quizzes across all 25 concepts, three case-study formats, a mixed practice exam, deterministic rubric grading on 10 or 20, French/Darija corrections and targeted retry exercises. No account or API key required. Answers are structured, not unrestricted prose; results are formative and can be saved manually after opting in to student memory. See `docs/assessment.md`.
 
 ## Phase 3 — Interactive networking lab
 
@@ -16,7 +20,7 @@ Two clearly separate chat modes:
 - **Aperçu local:** prepared lessons for OSI, switch/hub, TCP/UDP and encapsulation.
   No network request or credentials needed.
 - **Tuteur IA:** live, streaming answers with recent conversation context, adaptive teaching
-  strategies, French exam definitions, Markdown formatting, retrieved curriculum references and deterministic IPv4 CIDR calculations. No persistent memory or AI grading. Live mode is private, opt-in, and disabled by default.
+  strategies, French exam definitions, Markdown formatting, retrieved curriculum references and deterministic IPv4 CIDR calculations. No automatic persistent memory or AI grading. Live mode is private, opt-in, and disabled by default.
 
 ## Run locally
 
@@ -65,6 +69,7 @@ separate live pedagogical evaluation before claiming quality targets.
 - `src/app`: app shell and server route
 - `src/components/tutor`: responsive tutor interface and streaming client
 - `src/lib/pedagogy`: authored preview lessons and teaching strategies
+- `src/lib/student`: consent-aware memory service, Supabase server adapter and authenticated HTTP boundaries
 - `src/lib/assessment`: authored questions, case generation and deterministic rubrics
 - `src/lib/labs`: deterministic network-state and diagram scenarios
 - `src/lib/knowledge`: curriculum, references, prerequisite graph, retrieval and IPv4 calculator
@@ -73,4 +78,4 @@ separate live pedagogical evaluation before claiming quality targets.
 - `docs/roadmap.md`: staged plan
 
 ## Next milestone
-Phase 5 adds authentication and student memory after confirming the data storage/provider choice. See `docs/curriculum.md` for curriculum scope and limits.
+Phase 6 adds evidence-based mastery tracking after live Phase 5 setup and acceptance checks. See `docs/student-memory.md`. See `docs/curriculum.md` for curriculum scope and limits.
