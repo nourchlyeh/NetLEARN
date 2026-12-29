@@ -1,22 +1,28 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect,useRef,useState } from "react";
+import { useStudentMemory } from "@/components/student/useStudentMemory";
 import { concepts, conceptById } from "@/lib/knowledge/curriculum";
 import { labForConcept } from "@/lib/labs/model";
 import { cases,createAssessment,type CaseId } from "@/lib/assessment/generate";
 import { gradeAssessment } from "@/lib/assessment/grading";
+import type { AssessmentInput } from "@/lib/student/model";
 import {answerKey,type Answers,type AssessmentMode,type Grade} from "@/lib/assessment/model";
 import type { TeachingLanguage } from "@/types/tutor";
 
 const modes=[{id:"quiz",title:"Quiz",text:"Questions ciblées sur une notion ou le programme."},{id:"case",title:"Étude de cas",text:"Résous une situation réseau concrète."},{id:"exam",title:"Examen blanc",text:"Dix notions différentes, en conditions d’entraînement."}] as const;
 export function AssessmentWorkspace({initialConcept}:{initialConcept:string}){
+ const memory=useStudentMemory();
+ const [saveNotice,setSaveNotice]=useState("");
+ const preferred=useRef(false),owner=useRef<string|null>(null),attemptId=useRef<string|null>(null);
  const [language,setLanguage]=useState<TeachingLanguage>("fr");
  const [mode,setMode]=useState<AssessmentMode>("quiz");
  const [concept,setConcept]=useState(initialConcept);
  const [caseId,setCaseId]=useState<CaseId>("campus");
  const [scale,setScale]=useState<10|20>(10);
  const [seed,setSeed]=useState(1701);
- const [assessment,setAssessment]=useState(()=>createAssessment({mode:"quiz",seed:1701,concepts:initialConcept==="all"?undefined:[initialConcept]}));
+ const [generation,setGeneration]=useState<Pick<AssessmentInput,"mode"|"seed"|"concepts"|"previousIds"|"caseId">>({mode:"quiz",seed:1701,concepts:initialConcept==="all"?undefined:[initialConcept]});
+ const [assessment,setAssessment]=useState(()=>createAssessment(generation));
  const [answers,setAnswers]=useState<Answers>({});
  const [grade,setGrade]=useState<Grade>();
  const [revision,setRevision]=useState(false);
@@ -26,14 +32,27 @@ export function AssessmentWorkspace({initialConcept}:{initialConcept:string}){
  function start(retry=false){
   const next=seed+1;
   const chosen=retry?grade?.reviewConcepts:mode==="quiz"&&concept!=="all"?[concept]:undefined;
-  setAssessment(createAssessment({mode:retry?"quiz":mode,seed:next,concepts:chosen,caseId,previousIds:assessment.questions.map(q=>q.id)}));
+  const params={mode:retry?"quiz" as const:mode,seed:next,concepts:chosen,caseId:!retry&&mode==="case"?caseId:undefined,previousIds:assessment.questions.map(q=>q.id)};
+  setGeneration(params);setAssessment(createAssessment(params));attemptId.current=null;setSaveNotice("");
   setSeed(next);setAnswers({});setGrade(undefined);setRevision(retry);
  }
  function correct(){setGrade(gradeAssessment(assessment,answers,scale));}
+ useEffect(()=>{
+  const current=memory.snapshot?.account.id??null;
+  if(owner.current&&owner.current!==current){setAnswers({});setGrade(undefined);attemptId.current=null;setSaveNotice("");setLanguage("fr");preferred.current=false;}
+  owner.current=current;
+  if(memory.snapshot&&!preferred.current){preferred.current=true;setLanguage(memory.snapshot.memory.preferences.language);}
+ },[memory.snapshot]);
+ async function savePractice(){
+  if(!grade||!memory.snapshot?.memory.preferences.saveLearning)return;
+  attemptId.current??=crypto.randomUUID();
+  const ok=await memory.mutate({type:"savePractice",attempt:{...generation,id:attemptId.current,scale:grade.scale,answers}});
+  if(ok)setSaveNotice("Résultat sauvegardé.");
+ }
  const displayScore=(g:Grade)=>g.score.toLocaleString("fr-FR",{maximumFractionDigits:2})+" / "+g.scale;
  return <main className="assessment-page">
-  <header className="library-top"><nav className="lab-nav" aria-label="Navigation"><Link className="library-back" href="/">← Tuteur</Link><Link className="library-back" href="/curriculum">Cours</Link><Link className="library-back" href="/labs">Laboratoire</Link></nav><div className="language" role="group" aria-label="Langue des corrections"><button aria-pressed={language==="fr"} className={language==="fr"?"selected":""} onClick={()=>setLanguage("fr")}>Français</button><button aria-pressed={language==="darija"} className={language==="darija"?"selected":""} onClick={()=>setLanguage("darija")}>Darija</button></div></header>
-  <div className="library-heading"><h1>Entraîne-toi. Progresse.</h1><p>Teste tes connaissances, corrige tes erreurs et recommence. Exercices formatifs locaux, sans IA, sans sauvegarde de tes réponses.</p></div>
+  <header className="library-top"><nav className="lab-nav" aria-label="Navigation"><Link className="library-back" href="/">← Tuteur</Link><Link className="library-back" href="/curriculum">Cours</Link><Link className="library-back" href="/labs">Laboratoire</Link><Link href="/account" className="account-link">Mon espace</Link></nav><div className="language" role="group" aria-label="Langue des corrections"><button aria-pressed={language==="fr"} className={language==="fr"?"selected":""} onClick={()=>setLanguage("fr")}>Français</button><button aria-pressed={language==="darija"} className={language==="darija"?"selected":""} onClick={()=>setLanguage("darija")}>Darija</button></div></header>
+  <div className="library-heading"><h1>Entraîne-toi. Progresse.</h1><p>Teste tes connaissances, corrige tes erreurs et recommence. Exercices formatifs locaux, sans IA. Les résultats peuvent être sauvegardés sur demande ; les réponses brutes ne sont pas conservées.</p></div>
   <section className="assessment-settings" aria-label="Configurer un exercice">
    <div className="assessment-modes" role="group" aria-label="Type d’exercice">{modes.map(m=><button key={m.id} aria-pressed={mode===m.id} className={mode===m.id?"selected":""} onClick={()=>setMode(m.id)}><strong>{m.title}</strong><span>{m.text}</span></button>)}</div>
    <div className="assessment-config">
@@ -48,7 +67,7 @@ export function AssessmentWorkspace({initialConcept}:{initialConcept:string}){
    <progress aria-label="Réponses renseignées" max={total} value={completed}/>
    {assessment.context&&<div className="assessment-context"><h3>Situation</h3><p>{assessment.context}</p></div>}
    <p className="assessment-instructions">{language==="darija"?"Jawb b sigle, terme court ola nombre kifma matloub. Mlli tsali, chouf correction.":"Réponds par le terme court, le sigle ou le nombre demandé. Les réponses courtes sont comparées à une liste de variantes acceptées, pas évaluées comme du texte libre."}</p>
-   {grade&&<section className="assessment-result" aria-label="Résultat de l’exercice" role="status"><div><span>NOTE D’ENTRAÎNEMENT</span><strong>{displayScore(grade)}</strong><p>{grade.earned} / {grade.possible} points du barème · {grade.reviewConcepts.length?grade.reviewConcepts.length+" notion(s) à revoir":"Toutes les réponses attendues sont correctes."}</p></div><div><p>{language==="darija"?"Had note ghir dyal entraînement, machi note officielle.":"Cette note est formative, non officielle et ne mesure pas encore ta maîtrise durable."}</p>{grade.reviewConcepts.length>0&&<button className="assessment-primary" onClick={()=>start(true)}>Refaire mes erreurs</button>}</div></section>}
+   {grade&&<section className="assessment-result" aria-label="Résultat de l’exercice" role="status"><div><span>NOTE D’ENTRAÎNEMENT</span><strong>{displayScore(grade)}</strong><p>{grade.earned} / {grade.possible} points du barème · {grade.reviewConcepts.length?grade.reviewConcepts.length+" notion(s) à revoir":"Toutes les réponses attendues sont correctes."}</p></div><div><p>{language==="darija"?"Had note ghir dyal entraînement, machi note officielle.":"Cette note est formative, non officielle et ne mesure pas encore ta maîtrise durable."}</p>{grade.reviewConcepts.length>0&&<button className="assessment-primary" onClick={()=>start(true)}>Refaire mes erreurs</button>}{memory.snapshot?.memory.preferences.saveLearning&&<div className="memory-save"><button disabled={memory.busy||saveNotice!==""} onClick={()=>void savePractice()}>Sauvegarder le résultat</button>{saveNotice&&<span role="status">{saveNotice}</span>}{memory.error&&<span role="alert">{memory.error}</span>}</div>}</div></section>}
    <form onSubmit={e=>{e.preventDefault();if(!grade)correct();}}>
     {assessment.questions.map((question,index)=>{
       const result=grade?.questions[index];
