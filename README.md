@@ -2,7 +2,9 @@
 
 Learn computer networking through adaptive explanations in French and Moroccan Darija.
 
-## Phase 2 — Networking curriculum
+## Phase 3 — Interactive networking lab
+
+The **Laboratoire** page provides seven deterministic offline networking simulations, including hub/switch, MAC learning, VLAN, topologies, OSI, TCP and cut-through vs store-and-forward. See `docs/labs.md` for the model limitations.
 
 The **Cours** library provides 25 concepts across 16 modules, French and Darija explanations, exam definitions, prerequisites, misconception corrections and technical references without credentials.
 
@@ -60,10 +62,11 @@ separate live pedagogical evaluation before claiming quality targets.
 - `src/app`: app shell and server route
 - `src/components/tutor`: responsive tutor interface and streaming client
 - `src/lib/pedagogy`: authored preview lessons and teaching strategies
+- `src/lib/labs`: deterministic network-state and diagram scenarios
 - `src/lib/knowledge`: curriculum, references, prerequisite graph, retrieval and IPv4 calculator
 - `src/lib/ai`: request/stream contracts, guarded server service and provider adapter
 - `tests`: regression tests
 - `docs/roadmap.md`: staged plan
 
 ## Next milestone
-Phase 3 adds validated interactive networking diagrams and packet-flow demonstrations. Assessment and persistent memory follow later. See `docs/curriculum.md` for curriculum scope and limits.
+Phase 4 adds structured quizzes, case studies and rubric-based formative assessment. Persistent memory follows later. See `docs/curriculum.md` for curriculum scope and limits.
