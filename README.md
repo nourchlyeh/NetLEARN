@@ -2,13 +2,15 @@
 
 Learn computer networking through adaptive explanations in French and Moroccan Darija.
 
-## Phase 1 — AI tutor
+## Phase 2 — Networking curriculum
 
-Two clearly separate modes:
+The **Cours** library provides 25 concepts across 16 modules, French and Darija explanations, exam definitions, prerequisites, misconception corrections and technical references without credentials.
+
+Two clearly separate chat modes:
 - **Aperçu local:** prepared lessons for OSI, switch/hub, TCP/UDP and encapsulation.
   No network request or credentials needed.
 - **Tuteur IA:** live, streaming answers with recent conversation context, adaptive teaching
-  strategies, French exam definitions and Markdown formatting. No persistent memory or verified
+  strategies, French exam definitions, Markdown formatting, retrieved curriculum references and deterministic IPv4 CIDR calculations. No persistent memory or verified
   grading yet. Live mode is private, opt-in, and disabled by default.
 
 ## Run locally
@@ -57,11 +59,11 @@ separate live pedagogical evaluation before claiming quality targets.
 ## Architecture
 - `src/app`: app shell and server route
 - `src/components/tutor`: responsive tutor interface and streaming client
-- `src/lib/pedagogy`: authored lessons and teaching strategies
+- `src/lib/pedagogy`: authored preview lessons and teaching strategies
+- `src/lib/knowledge`: curriculum, references, prerequisite graph, retrieval and IPv4 calculator
 - `src/lib/ai`: request/stream contracts, guarded server service and provider adapter
 - `tests`: regression tests
 - `docs/roadmap.md`: staged plan
 
 ## Next milestone
-Phase 2 adds a reviewed curriculum, structured concept graph and reference facts for
-technical accuracy. Interactive diagrams, assessment and persistent memory follow later.
+Phase 3 adds validated interactive networking diagrams and packet-flow demonstrations. Assessment and persistent memory follow later. See `docs/curriculum.md` for curriculum scope and limits.
