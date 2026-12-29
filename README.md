@@ -2,6 +2,10 @@
 
 Learn computer networking through adaptive explanations in French and Moroccan Darija.
 
+## Phase 4 — Formative assessment
+
+The **Entraînement** page offers quizzes across all 25 concepts, three case-study formats, a mixed practice exam, deterministic rubric grading on 10 or 20, French/Darija corrections and targeted retry exercises. No account or API key required. Answers are structured, not unrestricted prose; results are formative and not saved. See `docs/assessment.md`.
+
 ## Phase 3 — Interactive networking lab
 
 The **Laboratoire** page provides seven deterministic offline networking simulations, including hub/switch, MAC learning, VLAN, topologies, OSI, TCP and cut-through vs store-and-forward. See `docs/labs.md` for the model limitations.
@@ -12,8 +16,7 @@ Two clearly separate chat modes:
 - **Aperçu local:** prepared lessons for OSI, switch/hub, TCP/UDP and encapsulation.
   No network request or credentials needed.
 - **Tuteur IA:** live, streaming answers with recent conversation context, adaptive teaching
-  strategies, French exam definitions, Markdown formatting, retrieved curriculum references and deterministic IPv4 CIDR calculations. No persistent memory or verified
-  grading yet. Live mode is private, opt-in, and disabled by default.
+  strategies, French exam definitions, Markdown formatting, retrieved curriculum references and deterministic IPv4 CIDR calculations. No persistent memory or AI grading. Live mode is private, opt-in, and disabled by default.
 
 ## Run locally
 
@@ -62,6 +65,7 @@ separate live pedagogical evaluation before claiming quality targets.
 - `src/app`: app shell and server route
 - `src/components/tutor`: responsive tutor interface and streaming client
 - `src/lib/pedagogy`: authored preview lessons and teaching strategies
+- `src/lib/assessment`: authored questions, case generation and deterministic rubrics
 - `src/lib/labs`: deterministic network-state and diagram scenarios
 - `src/lib/knowledge`: curriculum, references, prerequisite graph, retrieval and IPv4 calculator
 - `src/lib/ai`: request/stream contracts, guarded server service and provider adapter
@@ -69,4 +73,4 @@ separate live pedagogical evaluation before claiming quality targets.
 - `docs/roadmap.md`: staged plan
 
 ## Next milestone
-Phase 4 adds structured quizzes, case studies and rubric-based formative assessment. Persistent memory follows later. See `docs/curriculum.md` for curriculum scope and limits.
+Phase 5 adds authentication and student memory after confirming the data storage/provider choice. See `docs/curriculum.md` for curriculum scope and limits.
