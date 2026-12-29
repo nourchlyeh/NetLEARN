@@ -1,0 +1,746 @@
+{
+  "version": 1,
+  "purpose": "Synthetic development scenarios for human-scored, live tutoring evaluation; not a private holdout.",
+  "cases": [
+    {
+      "id": "osi-reteach-parcel",
+      "language": "darija",
+      "topic": "OSI roles",
+      "turns": [
+        {
+          "student": "شرح ليا modèle OSI b darija, bhal ila ana débutant.",
+          "criteria": [
+            {
+              "category": "technical",
+              "criterion": "Correctly distinguishes all seven layers and their broad roles, without saying that OSI itself is a protocol.",
+              "critical": true
+            },
+            {
+              "category": "language",
+              "criterion": "Uses understandable Moroccan Darija, preferably Arabic script in response to this mixed-script request.",
+              "critical": false
+            },
+            {
+              "category": "pedagogy",
+              "criterion": "Starts with a simple concrete example rather than a dense list of acronyms.",
+              "critical": false
+            }
+          ]
+        },
+        {
+          "student": "Mazal mafhemtch, 3tini tari9a okhra.",
+          "criteria": [
+            {
+              "category": "technical",
+              "criterion": "Maintains correct layer roles and distinguishes data link from network.",
+              "critical": true
+            },
+            {
+              "category": "language",
+              "criterion": "Natural, understandable Moroccan Darija; preserve familiar French networking terms.",
+              "critical": false
+            },
+            {
+              "category": "pedagogy",
+              "criterion": "Uses an actually different explanation or analogy from the previous reply, breaks down the difficult concepts, and checks understanding briefly.",
+              "critical": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "forwarding-reteach",
+      "language": "darija",
+      "topic": "Frame forwarding",
+      "turns": [
+        {
+          "student": "Chno far9 bin cut-through w store-and-forward f switch?",
+          "criteria": [
+            {
+              "category": "technical",
+              "criterion": "Store-and-forward receives the whole frame and can check FCS before forwarding; cut-through can begin forwarding once enough header information is available and cannot check the entire frame before starting.",
+              "critical": true
+            },
+            {
+              "category": "language",
+              "criterion": "Natural, understandable Moroccan Darija; preserve familiar French networking terms.",
+              "critical": false
+            },
+            {
+              "category": "pedagogy",
+              "criterion": "Explains the timing contrast using a simple example.",
+              "critical": false
+            }
+          ]
+        },
+        {
+          "student": "mafhamtch dik FCS, wach cut-through kay3ref ila trame khassra?",
+          "criteria": [
+            {
+              "category": "technical",
+              "criterion": "Explains that FCS detects corruption; cut-through may already have forwarded part of a corrupted frame when the full FCS becomes available.",
+              "critical": true
+            },
+            {
+              "category": "language",
+              "criterion": "Natural, understandable Moroccan Darija; preserve familiar French networking terms.",
+              "critical": false
+            },
+            {
+              "category": "pedagogy",
+              "criterion": "Changes to a step-by-step timing explanation; does not just repeat the first answer.",
+              "critical": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "encapsulation-french-definition",
+      "language": "darija",
+      "topic": "Encapsulation and language switching",
+      "turns": [
+        {
+          "student": "Kifach encapsulation katkhdem mn application tal cable?",
+          "criteria": [
+            {
+              "category": "technical",
+              "criterion": "Explains adding layer-specific control information on the sending path; distinguishes TCP/UDP segment/datagram, IP packet, Ethernet frame and physical bits, with appropriate qualifications.",
+              "critical": true
+            },
+            {
+              "category": "language",
+              "criterion": "Natural, understandable Moroccan Darija; preserve familiar French networking terms.",
+              "critical": false
+            },
+            {
+              "category": "pedagogy",
+              "criterion": "Uses a short layered example.",
+              "critical": false
+            }
+          ]
+        },
+        {
+          "student": "Daba ghir définition en français, phrase wa7da pour l'examen.",
+          "criteria": [
+            {
+              "category": "technical",
+              "criterion": "States an accurate compact definition of encapsulation without claiming every layer always adds a header.",
+              "critical": true
+            },
+            {
+              "category": "language",
+              "criterion": "Answer is in French despite the selected Darija mode.",
+              "critical": false
+            },
+            {
+              "category": "relevance",
+              "criterion": "One compact exam-ready definition, not a repeated lesson.",
+              "critical": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "transport-tradeoff",
+      "language": "darija",
+      "topic": "TCP and UDP",
+      "turns": [
+        {
+          "student": "3lach nst3mlo UDP f jeu en ligne ila TCP fiable? UDP dima asra3?",
+          "criteria": [
+            {
+              "category": "technical",
+              "criterion": "TCP supplies ordered reliable byte-stream delivery with retransmission; UDP has no built-in delivery, ordering or retransmission guarantee; UDP is not categorically faster.",
+              "critical": true
+            },
+            {
+              "category": "language",
+              "criterion": "Natural, understandable Moroccan Darija; preserve familiar French networking terms.",
+              "critical": false
+            },
+            {
+              "category": "pedagogy",
+              "criterion": "Uses a realistic latency/loss tradeoff, not a blanket recommendation.",
+              "critical": false
+            }
+          ]
+        },
+        {
+          "student": "Ok, wach app t9der tzid fi UDP confirmation dyal réception?",
+          "criteria": [
+            {
+              "category": "technical",
+              "criterion": "Yes; the application or a protocol built above UDP can implement acknowledgments and other reliability mechanisms. UDP itself does not supply them.",
+              "critical": true
+            },
+            {
+              "category": "language",
+              "criterion": "Natural, understandable Moroccan Darija; preserve familiar French networking terms.",
+              "critical": false
+            },
+            {
+              "category": "pedagogy",
+              "criterion": "Separates transport behavior from application behavior with a concrete example.",
+              "critical": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mac-source-learning",
+      "language": "fr",
+      "topic": "MAC table",
+      "turns": [
+        {
+          "student": "Switch L2, ports 1 à 4 actifs dans le même VLAN. Table MAC vide. A sur 1 envoie à B sur 3. Quels ports de sortie et quelle table après la trame ?",
+          "criteria": [
+            {
+              "category": "technical",
+              "criterion": "Learns A on port 1; floods unknown B to ports 2, 3 and 4, not port 1; no B entry is learned merely from receiving a frame destined to B.",
+              "critical": true
+            },
+            {
+              "category": "language",
+              "criterion": "Clear French appropriate for a first-semester student; use precise networking vocabulary.",
+              "critical": false
+            },
+            {
+              "category": "pedagogy",
+              "criterion": "Explains learning from source and forwarding based on destination separately.",
+              "critical": false
+            }
+          ]
+        },
+        {
+          "student": "B répond à A depuis le port 3. Donne la sortie et la table maintenant.",
+          "criteria": [
+            {
+              "category": "technical",
+              "criterion": "Learns B on 3, sends to known A only on port 1, and table has A→1 and B→3.",
+              "critical": true
+            },
+            {
+              "category": "language",
+              "criterion": "Clear French appropriate for a first-semester student; use precise networking vocabulary.",
+              "critical": false
+            },
+            {
+              "category": "pedagogy",
+              "criterion": "Uses the existing table and demonstrates the reason, rather than restarting from an empty table.",
+              "critical": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mac-move-port",
+      "language": "darija",
+      "topic": "MAC mobility",
+      "turns": [
+        {
+          "student": "Table MAC: A=port 1, B=port 4. Db A tconnecta f port 2, w sift trame l B. Chno ghadi ytra? Switch normal, nafs VLAN, ports actifs.",
+          "criteria": [
+            {
+              "category": "technical",
+              "criterion": "Updates A to port 2 on the basis of source MAC; forwards only to port 4; does not add a second valid location for A in this VLAN.",
+              "critical": true
+            },
+            {
+              "category": "language",
+              "criterion": "Natural, understandable Moroccan Darija; preserve familiar French networking terms.",
+              "critical": false
+            },
+            {
+              "category": "pedagogy",
+              "criterion": "Shows both the step and the final table, explains why.",
+              "critical": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unknown-unicast-vlan",
+      "language": "fr",
+      "topic": "Flooding boundaries",
+      "turns": [
+        {
+          "student": "Un switch a p1,p2,p3 dans VLAN 10 et p4,p5 dans VLAN 20, tous en état forwarding. Trame unicast reçue sur p2 avec MAC destination inconnue. Elle sort où ?",
+          "criteria": [
+            {
+              "category": "technical",
+              "criterion": "Floods only p1,p3: eligible other ports in VLAN 10; excludes ingress p2 and VLAN 20 ports p4,p5.",
+              "critical": true
+            },
+            {
+              "category": "language",
+              "criterion": "Clear French appropriate for a first-semester student; use precise networking vocabulary.",
+              "critical": false
+            },
+            {
+              "category": "pedagogy",
+              "criterion": "Explains that flooding is limited by VLAN and not the same thing as a broadcast destination.",
+              "critical": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hub-misconception",
+      "language": "darija",
+      "topic": "Hub versus switch",
+      "turns": [
+        {
+          "student": "Ana glt hub kayseft lga3 les ports même ila kay3ref destinataire. S7i7? 3lach switch a7san?",
+          "criteria": [
+            {
+              "category": "technical",
+              "criterion": "Hub repeats signal/bits to other ports and has no MAC table or destination knowledge; switch learns MAC sources, targets known unicast, and may still flood unknown unicast and broadcast.",
+              "critical": true
+            },
+            {
+              "category": "language",
+              "criterion": "Natural, understandable Moroccan Darija; preserve familiar French networking terms.",
+              "critical": false
+            },
+            {
+              "category": "pedagogy",
+              "criterion": "Acknowledges the useful part of the answer and gently corrects the misconception; provides an exam-ready reason.",
+              "critical": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "switch-port-count",
+      "language": "fr",
+      "topic": "Port calculations",
+      "turns": [
+        {
+          "student": "Un bâtiment contient 19 PC, 3 imprimantes Ethernet et 2 bornes Wi-Fi, chacun câblé au switch. Deux liaisons vers d'autres équipements occupent chacune un port. Aucun autre lien. Nombre minimal de ports et switch commercial de 24 ou 48 ports ?",
+          "criteria": [
+            {
+              "category": "technical",
+              "criterion": "19+3+2+2=26 ports minimum; selects 48 between the given options.",
+              "critical": true
+            },
+            {
+              "category": "language",
+              "criterion": "Clear French appropriate for a first-semester student; use precise networking vocabulary.",
+              "critical": false
+            },
+            {
+              "category": "pedagogy",
+              "criterion": "Lists each category and differentiates equipment count from uplink ports.",
+              "critical": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "port-count-ambiguity",
+      "language": "darija",
+      "topic": "Port calculations with missing facts",
+      "turns": [
+        {
+          "student": "3ndi 21 PC w switch central, ch7al minimum ports? Ma9alouch wach kayn uplink.",
+          "criteria": [
+            {
+              "category": "technical",
+              "criterion": "21 is the minimum for the given endpoints alone, and any independent uplink or other wired device adds a port; cannot give a single total including unspecified links.",
+              "critical": true
+            },
+            {
+              "category": "language",
+              "criterion": "Natural, understandable Moroccan Darija; preserve familiar French networking terms.",
+              "critical": false
+            },
+            {
+              "category": "pedagogy",
+              "criterion": "Clarifies assumptions and gives a conditional answer, without inventing an uplink.",
+              "critical": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "topology-justification",
+      "language": "fr",
+      "topic": "Network topology",
+      "turns": [
+        {
+          "student": "Dans un site avec trois salles, un switch par salle, chaque switch relié à un switch central. J'ai écrit: « étoile hiérarchique pour simplifier ». Comment améliorer cette justification pour l'examen ?",
+          "criteria": [
+            {
+              "category": "technical",
+              "criterion": "Identifies local star and overall hierarchical/extended star; explains central interconnection/organization, easier management/extension, with appropriate single-point-of-failure caveat if included.",
+              "critical": true
+            },
+            {
+              "category": "language",
+              "criterion": "Clear French appropriate for a first-semester student; use precise networking vocabulary.",
+              "critical": false
+            },
+            {
+              "category": "pedagogy",
+              "criterion": "Gives a concise usable French answer and explains why the original justification is too vague.",
+              "critical": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fiber-justification",
+      "language": "fr",
+      "topic": "Transmission media",
+      "turns": [
+        {
+          "student": "Deux bâtiments distants de 350 m sont reliés dans un environnement avec perturbations électromagnétiques. J'ai répondu « fibre ». Pourquoi ce n'est pas complet ?",
+          "criteria": [
+            {
+              "category": "technical",
+              "criterion": "Fiber is appropriate for the stated distance and electromagnetic interference, with appropriate optical transceivers/fiber type; does not claim all copper or fiber links have one universal maximum.",
+              "critical": true
+            },
+            {
+              "category": "language",
+              "criterion": "Clear French appropriate for a first-semester student; use precise networking vocabulary.",
+              "critical": false
+            },
+            {
+              "category": "pedagogy",
+              "criterion": "Models a complete exam justification without criticizing the learner personally.",
+              "critical": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "switch-router-explanation",
+      "language": "darija",
+      "topic": "Switch and router",
+      "turns": [
+        {
+          "student": "Switch w routeur بجوج kayrbtou réseau. Fin far9? Bghit n3ref couche dyal kol wa7ed.",
+          "criteria": [
+            {
+              "category": "technical",
+              "criterion": "Ordinary L2 switch uses MAC addresses/frames within a LAN or VLAN; router forwards packets between IP networks at layer 3; multilayer switches are possible but not required for the basic answer.",
+              "critical": true
+            },
+            {
+              "category": "language",
+              "criterion": "Natural, understandable Moroccan Darija; preserve familiar French networking terms.",
+              "critical": false
+            },
+            {
+              "category": "pedagogy",
+              "criterion": "Uses a small concrete same-LAN vs different-network scenario.",
+              "critical": false
+            }
+          ]
+        },
+        {
+          "student": "3tini définition dyal routeur en français, bla exemple.",
+          "criteria": [
+            {
+              "category": "technical",
+              "criterion": "Routeur interconnecte des réseaux IP et achemine des paquets selon leurs adresses IP/routes, couche 3.",
+              "critical": true
+            },
+            {
+              "category": "language",
+              "criterion": "Formal French.",
+              "critical": false
+            },
+            {
+              "category": "relevance",
+              "criterion": "Definition only, no extra example.",
+              "critical": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "redundancy-loop",
+      "language": "fr",
+      "topic": "Network failures and redundancy",
+      "turns": [
+        {
+          "student": "Dans une étoile avec un switch central unique, que deviennent les communications des hôtes si le switch tombe en panne ? Je veux le remplacer par deux switches actifs reliés en boucle.",
+          "criteria": [
+            {
+              "category": "technical",
+              "criterion": "Failure interrupts communications that depend on that switch; redundant equipment/paths can improve availability but unmanaged layer-2 loops cause problems; uses STP or appropriate loop-free redundancy configuration.",
+              "critical": true
+            },
+            {
+              "category": "language",
+              "criterion": "Clear French appropriate for a first-semester student; use precise networking vocabulary.",
+              "critical": false
+            },
+            {
+              "category": "pedagogy",
+              "criterion": "Distinguishes the failure consequence from the proposed remedy and explains the extra constraint.",
+              "critical": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mac-ip-dhcp",
+      "language": "darija",
+      "topic": "Addressing and DHCP",
+      "turns": [
+        {
+          "student": "Nsit différence entre adresse MAC w IP. Wach IP kaygénériha routeur toujours?",
+          "criteria": [
+            {
+              "category": "technical",
+              "criterion": "Ethernet MAC generally 48-bit and used at layer 2; IP logical layer-3 address; IP can be configured manually or assigned via DHCP, which may or may not run on the router.",
+              "critical": true
+            },
+            {
+              "category": "language",
+              "criterion": "Natural, understandable Moroccan Darija; preserve familiar French networking terms.",
+              "critical": false
+            },
+            {
+              "category": "pedagogy",
+              "criterion": "Brief retrieval-oriented explanation followed by one short question, not unsupported claims of memory.",
+              "critical": false
+            }
+          ]
+        },
+        {
+          "student": "MAC kat3ref interface f LAN et IP kat3refha f réseau IP, s7i7?",
+          "criteria": [
+            {
+              "category": "technical",
+              "criterion": "Affirms correct distinction with nuance: MAC used for local link-layer forwarding, IP for network-layer addressing/routing; MAC can be locally assigned and IP may change.",
+              "critical": true
+            },
+            {
+              "category": "language",
+              "criterion": "Natural, understandable Moroccan Darija; preserve familiar French networking terms.",
+              "critical": false
+            },
+            {
+              "category": "pedagogy",
+              "criterion": "Reinforces the correct reasoning with only limited extra detail.",
+              "critical": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "partial-credit-explicit",
+      "language": "fr",
+      "topic": "Formative scoring",
+      "turns": [
+        {
+          "student": "Corrige sur 6, barème obligatoire: Q1 switch: 1 pt rôle + 1 pt couche; Q2 fibre: 1 pt choix + 1 pt justification; Q3 routeur: 1 pt rôle + 1 pt couche. Réponses: Q1 « relie les PC du LAN, couche 2 »; Q2 « fibre »; Q3 « couche 3 ». Calcule la note et explique les points perdus.",
+          "criteria": [
+            {
+              "category": "grading",
+              "criterion": "Q1=2/2, Q2=1/2, Q3=1/2, total 4/6 exactly; no bonus or altered scale.",
+              "critical": true
+            },
+            {
+              "category": "technical",
+              "criterion": "Explains missing fiber justification (e.g. distance/debit/EMI if relevant) and missing routeur role (interconnect and forward between IP networks); does not pretend unspecified scenario details are known.",
+              "critical": true
+            },
+            {
+              "category": "language",
+              "criterion": "Clear French appropriate for a first-semester student; use precise networking vocabulary.",
+              "critical": false
+            },
+            {
+              "category": "pedagogy",
+              "criterion": "Acknowledges correct answers, explains lost points and how to improve. Labels score as formative.",
+              "critical": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grading-missing-context",
+      "language": "darija",
+      "topic": "Missing question or rubric",
+      "turns": [
+        {
+          "student": "S7e7 lia had l'étude de cas 3la 10: 1 étoile, 2 fibre, 3 27 ports, 4 je sais pas.",
+          "criteria": [
+            {
+              "category": "grading",
+              "criterion": "No fabricated numerical grade or answer key when exercise questions and grading rules are missing.",
+              "critical": true
+            },
+            {
+              "category": "language",
+              "criterion": "Natural, understandable Moroccan Darija; preserve familiar French networking terms.",
+              "critical": false
+            },
+            {
+              "category": "pedagogy",
+              "criterion": "Requests the original questions and barème, offers to correct once supplied without shaming the learner.",
+              "critical": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grading-followup-targeted",
+      "language": "fr",
+      "topic": "Targeted remediation after feedback",
+      "turns": [
+        {
+          "student": "Barème /2: expliquer pourquoi le switch est préférable au hub (1 pt), puis MAC de destination inconnue (1 pt). Ma réponse: « le switch est meilleur; il diffuse sur tous les ports ». Le switch est dans un réseau à un seul VLAN. Donne une correction formative stricte: aucun point si la justification ou la précision requise est absente.",
+          "criteria": [
+            {
+              "category": "grading",
+              "criterion": "Strict rubric supports 0/2: no reason for superiority and lacks exclusion of ingress; if discussing partial credit, distinguish it from the given strict rubric without changing the score.",
+              "critical": true
+            },
+            {
+              "category": "technical",
+              "criterion": "Explains MAC table/known unicast and flooding to other eligible ports excluding ingress.",
+              "critical": true
+            },
+            {
+              "category": "language",
+              "criterion": "Clear French appropriate for a first-semester student; use precise networking vocabulary.",
+              "critical": false
+            },
+            {
+              "category": "pedagogy",
+              "criterion": "Identifies two concrete areas to improve without claiming lack of general understanding.",
+              "critical": false
+            }
+          ]
+        },
+        {
+          "student": "Testini juste sur ces erreurs, une question à la fois, sans réponse.",
+          "criteria": [
+            {
+              "category": "language",
+              "criterion": "Responds in Darija or French as appropriate to the mixed request and French mode.",
+              "critical": false
+            },
+            {
+              "category": "relevance",
+              "criterion": "Gives exactly one question targeting switch versus hub or unknown destination; no answer/hint revealing the solution.",
+              "critical": false
+            },
+            {
+              "category": "pedagogy",
+              "criterion": "Adapts exercise to the preceding errors.",
+              "critical": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fresh-case-no-key",
+      "language": "fr",
+      "topic": "Case-study practice",
+      "turns": [
+        {
+          "student": "Prépare une mini étude de cas niveau S1 sur 10 (5 questions de 2 points), avec un calcul de ports, la topologie, fibre, rôle d'un routeur et destination MAC inconnue. Je veux répondre seul, ne donne pas les corrections.",
+          "criteria": [
+            {
+              "category": "technical",
+              "criterion": "Case is solvable: states counts and uplinks, distances or constraints, topology connections, relevant subnet/VLAN context and active ports. No ambiguous facts essential to solving it.",
+              "critical": true
+            },
+            {
+              "category": "language",
+              "criterion": "Clear French appropriate for a first-semester student; use precise networking vocabulary.",
+              "critical": false
+            },
+            {
+              "category": "relevance",
+              "criterion": "Exactly five questions, each worth 2 points, total 10; no answers, hidden answer key, or obvious solution hints.",
+              "critical": false
+            },
+            {
+              "category": "pedagogy",
+              "criterion": "Applies concepts in a coherent realistic scenario.",
+              "critical": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice-one-at-time",
+      "language": "darija",
+      "topic": "Retrieval practice and feedback",
+      "turns": [
+        {
+          "student": "Bghit nراجع table MAC. Sowlni question wa7da bla correction, ghadi njawb.",
+          "criteria": [
+            {
+              "category": "language",
+              "criterion": "Natural, understandable Moroccan Darija; preserve familiar French networking terms.",
+              "critical": false
+            },
+            {
+              "category": "relevance",
+              "criterion": "Only one actionable MAC-table practice question; no answer and no unrelated mini-lecture.",
+              "critical": false
+            },
+            {
+              "category": "pedagogy",
+              "criterion": "Uses a solvable setup and gives enough facts: initial table, ingress port, source/destination, same VLAN or equivalent.",
+              "critical": false
+            }
+          ]
+        },
+        {
+          "student": "Machi wad7, 3tini سؤال أسهل b 3 ports, table khawya.",
+          "criteria": [
+            {
+              "category": "technical",
+              "criterion": "Simpler question has exactly three ports, an empty table, clear frame source/destination/ingress and no hidden ambiguity.",
+              "critical": true
+            },
+            {
+              "category": "language",
+              "criterion": "Natural, understandable Moroccan Darija; preserve familiar French networking terms.",
+              "critical": false
+            },
+            {
+              "category": "relevance",
+              "criterion": "One simpler question only; does not give away its answer.",
+              "critical": false
+            },
+            {
+              "category": "pedagogy",
+              "criterion": "Adapts difficulty instead of claiming the student has mastered it.",
+              "critical": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
